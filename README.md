@@ -346,7 +346,7 @@ techstart-iam-foundation/
 - **Stakeholder Management** - Balanced needs of different teams
 
 📞 Contact & Support
-Project Author: [Your Name]
+Project Author: [Fahad Akmal]
 Email: [fahadakmal97@gmail.com]
 LinkedIn: [https://www.linkedin.com/in/fahadakmal/]
 Github: [https://github.com/fahadakmal]
