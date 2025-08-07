@@ -17,26 +17,130 @@ This project transforms TechStart Solutions from a **security risk** (shared roo
 
 ## 🏗️ Architecture
 
-TechStart Solutions IAM Architecture
-├── Management Layer (2 users)
-│ ├── sarah.chen.cto → TechStart-Admins → Full Access (restricted)
-│ └── mike.rodriguez.vp → TechStart-Admins → Full Access (restricted)
-├── Infrastructure Layer (3 users)
-│ ├── alex.kim.devops → TechStart-DevOps → Infrastructure Management
-│ ├── jordan.smith.devops → TechStart-DevOps → Infrastructure Management
-│ └── taylor.brown.devops → TechStart-DevOps → Infrastructure Management
-├── Development Layer (8 users)
-│ ├── emma.wilson.dev → TechStart-Developers → Limited EC2 + S3
-│ ├── david.lee.dev → TechStart-Developers → Limited EC2 + S3
-│ ├── lisa.garcia.dev → TechStart-Developers → Limited EC2 + S3
-│ ├── ryan.johnson.dev → TechStart-Developers → Limited EC2 + S3
-│ ├── priya.patel.dev → TechStart-Developers → Limited EC2 + S3
-│ ├── carlos.martinez.dev → TechStart-Developers → Limited EC2 + S3
-│ ├── amy.zhang.dev → TechStart-Developers → Limited EC2 + S3
-│ └── james.taylor.dev → TechStart-Developers → Limited EC2 + S3
-└── Security Layer (2 users)
-├── rachel.adams.security → TechStart-Auditors → Read-Only Access
-└── kevin.wong.security → TechStart-Auditors → Read-Only Access
+### 📊 IAM Structure Overview
+
+```mermaid
+graph TB
+    subgraph "TechStart Solutions IAM Architecture"
+        subgraph "Management Layer"
+            A1[sarah.chen.cto]
+            A2[mike.rodriguez.vp]
+        end
+        
+        subgraph "Infrastructure Layer"
+            B1[alex.kim.devops]
+            B2[jordan.smith.devops]
+            B3[taylor.brown.devops]
+        end
+        
+        subgraph "Development Layer"
+            C1[emma.wilson.dev]
+            C2[david.lee.dev]
+            C3[lisa.garcia.dev]
+            C4[ryan.johnson.dev]
+            C5[priya.patel.dev]
+            C6[carlos.martinez.dev]
+            C7[amy.zhang.dev]
+            C8[james.taylor.dev]
+        end
+        
+        subgraph "Security Layer"
+            D1[rachel.adams.security]
+            D2[kevin.wong.security]
+        end
+        
+        subgraph "IAM Groups"
+            G1[TechStart-Admins]
+            G2[TechStart-DevOps]
+            G3[TechStart-Developers]
+            G4[TechStart-Auditors]
+        end
+        
+        A1 --> G1
+        A2 --> G1
+        B1 --> G2
+        B2 --> G2
+        B3 --> G2
+        C1 --> G3
+        C2 --> G3
+        C3 --> G3
+        C4 --> G3
+        C5 --> G3
+        C6 --> G3
+        C7 --> G3
+        C8 --> G3
+        D1 --> G4
+        D2 --> G4
+    end
+```
+
+### 🎯 Role-Based Access Control
+
+| Layer | Users | Group | Access Level | Key Permissions |
+|-------|-------|-------|--------------|-----------------|
+| **🏢 Management** | 2 | [`TechStart-Admins`](admin-policy.tf) | Full Access (Restricted) | Administrative access with billing/root protections |
+| **⚙️ Infrastructure** | 3 | [`TechStart-DevOps`](devops-policy.tf) | Infrastructure Management | EC2, VPC, CloudFormation, monitoring |
+| **💻 Development** | 8 | [`TechStart-Developers`](developer-policy.tf) | Limited Development | Small instances, dev/staging S3 only |
+| **🔒 Security** | 2 | [`TechStart-Auditors`](auditor-policy.tf) | Read-Only Access | Compliance monitoring, audit trails |
+
+### 🏢 Organizational Structure
+
+```
+📁 TechStart Solutions
+├── 👔 /executives/
+│   ├── sarah.chen.cto
+│   └── mike.rodriguez.vp
+├── 🔧 /engineering/
+│   ├── alex.kim.devops
+│   ├── jordan.smith.devops
+│   ├── taylor.brown.devops
+│   ├── emma.wilson.dev
+│   ├── david.lee.dev
+│   ├── lisa.garcia.dev
+│   ├── ryan.johnson.dev
+│   ├── priya.patel.dev
+│   ├── carlos.martinez.dev
+│   ├── amy.zhang.dev
+│   └── james.taylor.dev
+└── 🛡️ /security/
+    ├── rachel.adams.security
+    └── kevin.wong.security
+```
+
+### 🔐 Security Boundaries
+
+```mermaid
+graph LR
+    subgraph "Production Environment"
+        P1[Production Resources]
+        P2[Billing Controls]
+        P3[Root Account]
+    end
+    
+    subgraph "Development Environment"
+        D1[Dev/Test Resources]
+        D2[Limited Instances]
+        D3[Staging Data]
+    end
+    
+    subgraph "Access Controls"
+        AC1[MFA Required]
+        AC2[Least Privilege]
+        AC3[Audit Trail]
+    end
+    
+    P1 -.->|Denied| TechStart-Developers
+    P2 -.->|Restricted| TechStart-Admins
+    P3 -.->|Protected| TechStart-Admins
+    
+    D1 -->|Allowed| TechStart-Developers
+    D2 -->|t2/t3 only| TechStart-Developers
+    D3 -->|Read/Write| TechStart-Developers
+    
+    AC1 --> TechStart-Admins
+    AC2 --> All-Groups
+    AC3 --> TechStart-Auditors
+```
 
 
 ## 🎯 Key Features
