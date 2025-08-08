@@ -93,3 +93,49 @@ variable "compliance_settings" {
     deny_root_user_actions   = true
   }
 }
+
+# Password Policy Configuration
+variable "password_policy" {
+  description = "TechStart enterprise password policy requirements"
+  type = object({
+    minimum_password_length        = number
+    require_lowercase_characters   = bool
+    require_uppercase_characters   = bool
+    require_numbers               = bool
+    require_symbols               = bool
+    allow_users_to_change_password = bool
+    max_password_age              = number
+    password_reuse_prevention     = number
+    hard_expiry                   = bool
+  })
+  
+  default = {
+    minimum_password_length        = 14  # Enterprise standard
+    require_lowercase_characters   = true
+    require_uppercase_characters   = true
+    require_numbers               = true
+    require_symbols               = true
+    allow_users_to_change_password = true
+    max_password_age              = 90   # 90 days for compliance
+    password_reuse_prevention     = 5    # Can't reuse last 5 passwords
+    hard_expiry                   = false # Allow grace period
+  }
+}
+
+# MFA Policy Configuration
+variable "mfa_policy" {
+  description = "Multi-factor authentication requirements"
+  type = object({
+    require_mfa_for_console_access    = bool
+    require_mfa_for_api_access        = bool
+    mfa_age_restriction_days          = number
+    allow_mfa_device_management       = bool
+  })
+  
+  default = {
+    require_mfa_for_console_access = true
+    require_mfa_for_api_access     = true  # For sensitive operations
+    mfa_age_restriction_days       = 1     # MFA must be used within 24 hours
+    allow_mfa_device_management    = true  # Users can manage their own MFA
+  }
+}

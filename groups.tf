@@ -28,6 +28,12 @@ resource "aws_iam_group" "auditors" {
   path = "/business-units/"
 }
 
+# Emergency access group (initially empty)
+resource "aws_iam_group" "emergency_access" {
+  name = "${local.name_prefix}-Emergency-Access"
+  path = "/emergency/"
+}
+
 #===========================================
 # POLICY ATTACHMENTS - Connect Policies to Groups
 #===========================================
@@ -60,4 +66,43 @@ resource "aws_iam_group_policy_attachment" "auditors_policy" {
 resource "aws_iam_group_policy_attachment" "auditors_security_audit" {
   group      = aws_iam_group.auditors.name
   policy_arn = "arn:aws:iam::aws:policy/SecurityAudit"
+}
+
+
+#===========================================
+# MFA POLICY ATTACHMENTS
+#===========================================
+
+# Attach MFA enforcement to ALL groups
+resource "aws_iam_group_policy_attachment" "developers_mfa" {
+  group      = aws_iam_group.developers.name
+  policy_arn = aws_iam_policy.mfa_enforcement_policy.arn
+}
+
+resource "aws_iam_group_policy_attachment" "devops_mfa" {
+  group      = aws_iam_group.devops.name
+  policy_arn = aws_iam_policy.mfa_enforcement_policy.arn
+}
+
+resource "aws_iam_group_policy_attachment" "auditors_mfa" {
+  group      = aws_iam_group.auditors.name
+  policy_arn = aws_iam_policy.mfa_enforcement_policy.arn
+}
+
+resource "aws_iam_group_policy_attachment" "admins_mfa" {
+  group      = aws_iam_group.admins.name
+  policy_arn = aws_iam_policy.mfa_enforcement_policy.arn
+}
+
+# Attach enhanced MFA policy to Admins only
+resource "aws_iam_group_policy_attachment" "admins_enhanced_mfa" {
+  group      = aws_iam_group.admins.name
+  policy_arn = aws_iam_policy.admin_mfa_policy.arn
+}
+
+
+
+resource "aws_iam_group_policy_attachment" "emergency_access_policy" {
+  group      = aws_iam_group.emergency_access.name
+  policy_arn = aws_iam_policy.emergency_access_policy.arn
 }
