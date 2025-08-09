@@ -139,3 +139,106 @@ variable "mfa_policy" {
     allow_mfa_device_management    = true  # Users can manage their own MFA
   }
 }
+#===========================================
+# SERVICE ROLE CONFIGURATION
+#===========================================
+
+# S3 Configuration for ECS Tasks
+variable "s3_configuration" {
+  description = "S3 bucket configuration for ECS task access"
+  type = object({
+    bucket_name = string
+    allowed_actions = list(string)
+  })
+  
+  default = {
+    bucket_name = "techstart-app-data"
+    allowed_actions = [
+      "s3:GetObject",
+      "s3:PutObject", 
+      "s3:ListBucket",
+      "s3:DeleteObject"
+    ]
+  }
+}
+
+# DynamoDB Configuration for Lambda
+variable "dynamodb_configuration" {
+  description = "DynamoDB table configuration for Lambda access"
+  type = object({
+    table_name = string
+    allowed_actions = list(string)
+  })
+  
+  default = {
+    table_name = "techstart-users"
+    allowed_actions = [
+      "dynamodb:GetItem",
+      "dynamodb:PutItem",
+      "dynamodb:UpdateItem",
+      "dynamodb:DeleteItem",
+      "dynamodb:Query",
+      "dynamodb:Scan"
+    ]
+  }
+}
+
+# CloudWatch Logs Configuration
+variable "cloudwatch_configuration" {
+  description = "CloudWatch logs configuration for service logging"
+  type = object({
+    log_group_prefix = string
+    retention_days = number
+    allowed_actions = list(string)
+  })
+  
+  default = {
+    log_group_prefix = "/aws"
+    retention_days = 30
+    allowed_actions = [
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream", 
+      "logs:PutLogEvents",
+      "logs:DescribeLogGroups",
+      "logs:DescribeLogStreams"
+    ]
+  }
+}
+
+# Service Role Configuration
+variable "service_roles_config" {
+  description = "Configuration for service roles"
+  type = object({
+    create_ecs_role = bool
+    create_lambda_role = bool
+    create_ec2_role = bool
+    role_path = string
+  })
+  
+  default = {
+    create_ecs_role = true
+    create_lambda_role = true
+    create_ec2_role = true
+    role_path = "/service-roles/"
+  }
+}
+
+
+variable  "s3_encryption_key" {
+  description = "KMS key for S3 bucket encryption"
+  type = string
+  default = "mykey"
+}
+
+variable "ec2_configuration" {
+  description = "EC2 instance configuration"
+  type = object({
+    ami_id = string
+    instance_type = string
+  })
+  
+  default = {
+    ami_id = "ami-084a7d336e816906b" 
+    instance_type = "t2.micro"
+  }
+}

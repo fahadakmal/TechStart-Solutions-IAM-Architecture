@@ -163,3 +163,97 @@ output "security_implementation_summary" {
     }
   }
 }
+
+#===========================================
+# SERVICE ROLE OUTPUTS - Production Ready
+#===========================================
+
+output "service_roles_summary" {
+  description = "Complete service roles implementation summary"
+  value = {
+    # ECS Task Role Information
+    ecs_task_role = var.service_roles_config.create_ecs_role ? {
+      role_name = aws_iam_role.ecs_task_role[0].name
+      role_arn = aws_iam_role.ecs_task_role[0].arn
+      s3_bucket_access = var.s3_configuration.bucket_name
+      permissions = var.s3_configuration.allowed_actions
+    } : null
+    
+    # Lambda Execution Role Information  
+    lambda_execution_role = var.service_roles_config.create_lambda_role ? {
+      role_name = aws_iam_role.lambda_execution_role[0].name
+      role_arn = aws_iam_role.lambda_execution_role[0].arn
+      dynamodb_table_access = var.dynamodb_configuration.table_name
+      permissions = var.dynamodb_configuration.allowed_actions
+    } : null
+    
+    # EC2 Instance Profile Information
+    ec2_instance_profile = var.service_roles_config.create_ec2_role ? {
+      role_name = aws_iam_role.ec2_instance_profile_role[0].name
+      role_arn = aws_iam_role.ec2_instance_profile_role[0].arn
+      instance_profile_name = aws_iam_instance_profile.ec2_instance_profile[0].name
+      instance_profile_arn = aws_iam_instance_profile.ec2_instance_profile[0].arn
+      cloudwatch_log_access = "${var.cloudwatch_configuration.log_group_prefix}/*"
+    } : null
+
+      resources_created = {
+      s3_bucket = aws_s3_bucket.app_data_bucket.bucket
+      dynamodb_table = aws_dynamodb_table.app_data_table.name
+      ec2_instance = aws_instance.app_server.id
+      kms_key = aws_kms_key.s3_encryption_key.key_id
+    }
+    
+    # Configuration Summary
+    configuration = {
+      roles_created = {
+        ecs_role = var.service_roles_config.create_ecs_role
+        lambda_role = var.service_roles_config.create_lambda_role
+        ec2_role = var.service_roles_config.create_ec2_role
+      }
+      security_principles = {
+        least_privilege = true
+        service_specific_access = true
+        no_hardcoded_credentials = true
+        resource_level_permissions = true
+      }
+    }
+  }
+}
+
+# Individual role outputs for easy reference
+output "ecs_task_role_arn" {
+  description = "ECS Task Role ARN for task definitions"
+  value = var.service_roles_config.create_ecs_role ? aws_iam_role.ecs_task_role[0].arn : null
+}
+
+output "lambda_execution_role_arn" {
+  description = "Lambda Execution Role ARN for function configuration"
+  value = var.service_roles_config.create_lambda_role ? aws_iam_role.lambda_execution_role[0].arn : null
+}
+
+output "ec2_instance_profile_name" {
+  description = "EC2 Instance Profile name for EC2 launch configuration"
+  value = var.service_roles_config.create_ec2_role ? aws_iam_instance_profile.ec2_instance_profile[0].name : null
+}
+
+
+# Add individual resource outputs for easy reference
+output "s3_bucket_name" {
+  description = "S3 bucket name for ECS task access"
+  value = aws_s3_bucket.app_data_bucket.bucket
+}
+
+output "dynamodb_table_name" {
+  description = "DynamoDB table name for Lambda access"
+  value = aws_dynamodb_table.app_data_table.name
+}
+
+output "ec2_instance_id" {
+  description = "EC2 instance ID for testing"
+  value = aws_instance.app_server.id
+}
+
+output "ec2_public_ip" {
+  description = "EC2 instance public IP for SSH access"
+  value = aws_instance.app_server.public_ip
+}
